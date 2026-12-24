@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChainFIFO — Kostenloser Krypto-Steuerrechner (FIFO/LIFO/HIFO &amp; § 23 EStG) | 100 % Offline</title>
+  <meta name="description" content="Kostenloser, 100 % privater Krypto-Steuerrechner direkt im Browser: FIFO, LIFO &amp; HIFO, deutsche 1-Jahres-Haltefrist (§ 23 EStG), 1.000-€-Freigrenze, Tax-Loss-Harvesting-Check &amp; CSV-Export ohne Account." />
+  <meta property="og:title" content="ChainFIFO — Kostenloser Krypto-FIFO- &amp; § 23 EStG-Rechner (Offline)" />
+  <meta property="og:description" content="Berechne Krypto-Gewinne, Haltefristen &amp; Tax-Loss-Harvesting 100 % lokal im Browser. Kein Upload, kein Abo." />
+  <meta property="og:type" content="website" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Werden meine Krypto-Trades auf einen Server hochgeladen?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Nein. ChainFIFO rechnet zu 100 % lokal in deinem Browser (Client-Side JavaScript). Deine CSV-Dateien und Trades verlassen niemals dein Gerät."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Wie funktioniert die deutsche 1-Jahres-Haltefrist nach § 23 EStG?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Gewinne aus dem Verkauf von Kryptowährungen, die länger als 365 Tage gehalten wurden, sind in Deutschland grundsätzlich steuerfrei. Kurzfristige Gewinne unter der Freigrenze von 1.000 € pro Kalenderjahr bleiben ebenfalls steuerfrei."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="logo-badge">CF</span>
+        <div>
+          <strong>ChainFIFO</strong>
+          <span class="tagline" data-i18n="tagline">100 % Offline Krypto-FIFO &amp; § 23 EStG Rechner</span>
+        </div>
+      </div>
+      <nav class="nav-links" aria-label="Guides">
+        <a href="./guide-estg-23.html" data-i18n="navGuideEstg">§ 23 EStG Guide</a>
+        <a href="./guide-exchanges.html" data-i18n="navGuideExchanges">Börsen-CSV Guide</a>
+      </nav>
+      <div class="controls-inline">
+        <span class="privacy-pill" data-i18n="privacyPill">🔒 100 % Lokal im Browser</span>
+        <button id="langToggle" class="btn btn-ghost" type="button">EN / DE</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1 data-i18n="heroTitle">Krypto-Steuern, FIFO &amp; Haltefrist in 10 Sekunden berechnen — ohne Account, ohne Cloud.</h1>
+      <p class="subtitle" data-i18n="heroSub">
+        Importiere deine Börsen-CSV (Binance, Coinbase, Kraken, Bitpanda, Revolut oder eigene Tabelle), prüfe die deutsche 1-Jahres-Haltefrist (§ 23 EStG) inkl. 1.000-€-Freigrenze und finde Tax-Loss-Harvesting-Potenzial vor dem 31.12.
+      </p>
+      <div class="hero-actions">
+        <button id="loadDemoBtn" class="btn btn-primary" type="button" data-i18n="loadDemo">Demo-Portfolio 2026 laden</button>
+        <label class="btn btn-secondary file-btn">
+          <span data-i18n="importCsv">CSV importieren</span>
+          <input id="csvInput" type="file" accept=".csv,.txt" hidden />
+        </label>
+        <button id="exportCsvBtn" class="btn btn-ghost" type="button" data-i18n="exportCsv">Steuer-CSV exportieren</button>
+        <button id="printBtn" class="btn btn-ghost" type="button" data-i18n="printReport">Drucken / PDF</button>
+      </div>
+      <div id="importStatus" class="import-status" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    <section class="card settings-bar">
+      <div class="field">
+        <label for="methodSelect" data-i18n="methodLabel">Bewertungsmethode</label>
+        <select id="methodSelect">
+          <option value="FIFO">FIFO (First-In, First-Out — Standard DE)</option>
+          <option value="LIFO">LIFO (Last-In, First-Out)</option>
+          <option value="HIFO">HIFO (Highest-In, First-Out)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="countrySelect" data-i18n="countryLabel">Steuerregeln</label>
+        <select id="countrySelect">
+          <option value="DE">Deutschland (§ 23 EStG: &gt;365 Tage steuerfrei, 1.000 € Freigrenze)</option>
+          <option value="GLOBAL">International (Alle Gewinne ausweisen)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="yearSelect" data-i18n="yearLabel">Steuerjahr</label>
+        <select id="yearSelect">
+          <option value="">Alle Jahre</option>
+          <option value="2026" selected>2026</option>
+          <option value="2025">2025</option>
+          <option value="2024">2024</option>
+        </select>
+      </div>
+      <div class="field field-end">
+        <button id="clearAllBtn" class="btn btn-danger-ghost" type="button" data-i18n="clearAll">Zurücksetzen</button>
+      </div>
+    </section>
+
+    <section class="kpi-grid" id="kpiGrid">
+      <div class="kpi-card">
+        <span class="kpi-label" data-i18n="kpiRealized">Realisierter Gewinn/Verlust</span>
+        <strong class="kpi-value" id="kpiRealized">0,00 €</strong>
+      </div>
+      <div class="kpi-card kpi-good">
+        <span class="kpi-label" data-i18n="kpiTaxFree">Steuerfrei (&gt; 1 Jahr DE)</span>
+        <strong class="kpi-value" id="kpiTaxFree">0,00 €</strong>
+      </div>
+      <div class="kpi-card kpi-warn">
+        <span class="kpi-label" data-i18n="kpiShortTerm">Steuerpflichtig (&le; 1 Jahr)</span>
+        <strong class="kpi-value" id="kpiShortTerm">0,00 €</strong>
+        <small id="kpiExemptionNote" class="kpi-sub"></small>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label" data-i18n="kpiOpenBasis">Offene Anschaffungskosten</span>
+        <strong class="kpi-value" id="kpiOpenBasis">0,00 €</strong>
+        <small id="kpiFeesNote" class="kpi-sub"></small>
+      </div>
+    </section>
+
+    <div id="warningsBox" class="warnings hidden"></div>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 data-i18n="addTradeTitle">Trade manuell hinzufügen</h2>
+        <span class="hint">CSV-Format: <code>date,type,asset,amount,price,fee</code></span>
+      </div>
+      <form id="tradeForm" class="trade-form">
+        <input type="date" id="fDate" required value="2026-06-15" />
+        <select id="fType">
+          <option value="buy">Kauf (Buy)</option>
+          <option value="sell">Verkauf (Sell)</option>
+        </select>
+        <input type="text" id="fAsset" placeholder="Asset (z.B. BTC)" required maxlength="12" />
+        <input type="number" id="fAmount" placeholder="Menge" step="any" min="0" required />
+        <input type="number" id="fPrice" placeholder="Stückpreis (€)" step="any" min="0" required />
+        <input type="number" id="fFee" placeholder="Gebühr (€)" step="any" min="0" value="0" />
+        <button type="submit" class="btn btn-primary" data-i18n="addBtn">Hinzufügen</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 data-i18n="disposalsTitle">Realisierte Verkäufe (Steuerreport)</h2>
+        <span id="disposalsCount" class="badge">0</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Asset</th>
+              <th data-i18n="colBuyDate">Kaufdatum</th>
+              <th data-i18n="colSellDate">Verkaufsdatum</th>
+              <th data-i18n="colAmount">Menge</th>
+              <th data-i18n="colCost">Anschaffung</th>
+              <th data-i18n="colProceeds">Erlös</th>
+              <th data-i18n="colGain">Gewinn / Verlust</th>
+              <th data-i18n="colDays">Haltedauer</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="disposalsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 data-i18n="harvestTitle">Jahresend-Check &amp; Tax-Loss-Harvesting (Offene Lots)</h2>
+        <span class="hint" data-i18n="harvestHint">Aktuelle Kurse anpassen, um Verlustrealisierung &amp; 1-Jahres-Fristen zu prüfen.</span>
+      </div>
+      <div id="priceInputs" class="price-inputs"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Asset</th>
+              <th data-i18n="colBuyDate">Kaufdatum</th>
+              <th data-i18n="colRemaining">Restmenge</th>
+              <th data-i18n="colUnitCost">Ø Kaufkurs</th>
+              <th data-i18n="colUnrealized">Unrealisiert</th>
+              <th data-i18n="colDaysToFree">Tage bis steuerfrei</th>
+              <th data-i18n="colSignal">Hinweis</th>
+            </tr>
+          </thead>
+          <tbody id="harvestBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card support-card">
+      <div class="support-header">
+        <div>
+          <h2 data-i18n="supportTitle">Hat dir ChainFIFO teure Steuer-Abos gespart?</h2>
+          <p data-i18n="supportDesc">
+            ChainFIFO ist 100 % kostenlos, ohne Tracking und ohne Werbung. Wenn dir das Tool geholfen hat, unterstütze die Weiterentwicklung direkt per USDC oder Bitcoin:
+          </p>
+        </div>
+      </div>
+      <div class="wallet-grid">
+        <div class="wallet-box">
+          <div class="wallet-top">
+            <span class="wallet-tag usdc">USDC (Base / Ethereum / Polygon / Arbitrum)</span>
+          </div>
+          <div class="wallet-body">
+            <img class="wallet-qr" src="./assets/qr-usdc.svg" alt="USDC Wallet QR Code" width="104" height="104" loading="lazy" />
+            <div class="wallet-meta">
+              <code class="wallet-addr" id="usdcAddr">0xA203F211bcc256Be970cbBd4FC7527EE61Bb66A8</code>
+              <button class="btn btn-secondary copy-btn" type="button" data-copy="0xA203F211bcc256Be970cbBd4FC7527EE61Bb66A8" data-i18n="copyAddr">Adresse kopieren</button>
+            </div>
+          </div>
+        </div>
+        <div class="wallet-box">
+          <div class="wallet-top">
+            <span class="wallet-tag btc">Bitcoin (BTC Native SegWit)</span>
+          </div>
+          <div class="wallet-body">
+            <img class="wallet-qr" src="./assets/qr-btc.svg" alt="Bitcoin Wallet QR Code" width="104" height="104" loading="lazy" />
+            <div class="wallet-meta">
+              <code class="wallet-addr" id="btcAddr">bc1qjepz4syyw3agfjsjttw5j4ww8tq8mtvqc9mpq4</code>
+              <button class="btn btn-secondary copy-btn" type="button" data-copy="bc1qjepz4syyw3agfjsjttw5j4ww8tq8mtvqc9mpq4" data-i18n="copyAddr">Adresse kopieren</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <p data-i18n="disclaimer">
+      Hinweis: ChainFIFO ist ein kostenloses Rechenwerkzeug und ersetzt keine individuelle Steuerberatung (§ 23 EStG ohne Gewähr). Alle Berechnungen erfolgen lokal im Browser.
+    </p>
+  </footer>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

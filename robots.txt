@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://2fast2hunter-ai.github.io/chainfifo/sitemap.xml

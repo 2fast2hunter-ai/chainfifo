@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSV-Export Anleitung: Binance, Coinbase, Kraken, Bitpanda &amp; Revolut | ChainFIFO</title>
+  <meta name="description" content="So exportierst du deine Krypto-Trades als CSV von Binance, Coinbase, Kraken, Bitpanda und Revolut und importierst sie 100 % offline in ChainFIFO." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="./index.html" style="text-decoration:none;color:inherit">
+        <span class="logo-badge">CF</span>
+        <div>
+          <strong>ChainFIFO</strong>
+          <span class="tagline">100 % Offline Krypto-FIFO &amp; § 23 EStG Rechner</span>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="./index.html">Rechner</a>
+        <a href="./guide-estg-23.html">§ 23 EStG Guide</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="card guide-article">
+      <h1>Börsen-CSV exportieren &amp; automatisch in ChainFIFO importieren</h1>
+      <p>
+        Ab <strong>ChainFIFO v1.1</strong> erkennt der Offline-Importer das Format von <strong>Binance, Coinbase, Kraken, Bitpanda, Revolut</strong> sowie generischen DE/EN-CSV-Dateien automatisch — inklusive Überspringen von Metadaten-Vorzeilen und Normalisierung von Kraken-Tickern (z. B. <code>XXBTZEUR</code> → <code>BTC</code>).
+      </p>
+
+      <h2>Binance (Spot Trade History)</h2>
+      <ol>
+        <li>In Binance auf <strong>Orders → Spot Order → Trade History</strong> wechseln.</li>
+        <li>Oben rechts <strong>Export Trade History</strong> wählen und den Zeitraum festlegen.</li>
+        <li>Die heruntergeladene CSV direkt in ChainFIFO importieren.</li>
+      </ol>
+
+      <h2>Coinbase</h2>
+      <ol>
+        <li>Auf <strong>coinbase.com → Taxes / Statements → Generate Report</strong> gehen.</li>
+        <li><strong>Transaction History (CSV)</strong> exportieren.</li>
+        <li>Die Datei unverändert in ChainFIFO laden (die 3–7 Kopfzeilen werden automatisch übersprungen).</li>
+      </ol>
+
+      <h2>Kraken</h2>
+      <ol>
+        <li>In Kraken auf <strong>History → Export → Trades</strong> klicken.</li>
+        <li>Format <strong>CSV</strong> wählen und herunterladen.</li>
+        <li>ChainFIFO wandelt Paare wie <code>XXBTZEUR</code> oder <code>XETHZEUR</code> automatisch in <code>BTC</code> und <code>ETH</code> um.</li>
+      </ol>
+
+      <h2>Bitpanda</h2>
+      <ol>
+        <li>In Bitpanda unter <strong>Profil → Verlauf → Exportieren → CSV</strong> den Kontoauszug herunterladen.</li>
+        <li>Reine Fiat-Einzahlungen werden automatisch ignoriert; alle Krypto-Käufe und -Verkäufe werden direkt übernommen.</li>
+      </ol>
+
+      <h2>Revolut (Crypto Statement)</h2>
+      <ol>
+        <li>In der Revolut-App unter <strong>Krypto → Mehr (⋯) → Kontoauszug → CSV</strong> wählen.</li>
+        <li>Die exportierte CSV direkt in ChainFIFO laden — Währungssymbole (€/$) und englische Datumsformate werden automatisch erkannt.</li>
+      </ol>
+
+      <div class="guide-cta">
+        <div>
+          <strong>Bereit für deinen Offline-Steuerreport?</strong><br />
+          Deine Datei bleibt zu 100 % auf deinem Gerät.
+        </div>
+        <a class="btn btn-primary" href="./index.html">CSV jetzt lokal importieren →</a>
+      </div>
+    </article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "chainfifo",
+  "version": "1.1.0",
+  "description": "100% client-side crypto FIFO/LIFO/HIFO & German § 23 EStG tax calculator with exchange CSV auto-importers",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/engine.test.mjs"
+  },
+  "license": "MIT"
+}
